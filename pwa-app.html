@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#f0c040">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="برنامجي">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.png">
+<title>برنامجي 10/10</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060810;--s1:#0b0f1e;--s2:#101628;
+  --gold:#f0c040;--gold2:#f97316;--blue:#38bdf8;--green:#34d399;
+  --red:#f87171;--purple:#c084fc;--cyan:#22d3ee;
+  --text:#eef2ff;--dim:#4a5a78;--border:#1a2540;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);
+  min-height:100vh;overflow-x:hidden;padding-bottom:80px;}
+
+/* ── HEADER ── */
+.app-header{
+  background:linear-gradient(180deg,rgba(11,15,30,.98),rgba(11,15,30,.9));
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+  padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.app-logo{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);letter-spacing:2px;}
+.app-score{font-size:11px;font-weight:800;color:var(--dim);}
+.notif-btn{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.3);
+  color:var(--gold);font-family:'Tajawal',sans-serif;font-size:11px;font-weight:700;
+  padding:6px 12px;border-radius:8px;cursor:pointer;transition:all .2s;
+}
+.notif-btn:hover{background:rgba(240,192,64,.2);}
+.notif-btn.active{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.3);color:var(--green);}
+
+/* ── NEXT ALARM BANNER ── */
+.next-alarm{
+  margin:12px 14px;
+  background:linear-gradient(135deg,rgba(240,192,64,.12),rgba(240,192,64,.04));
+  border:1px solid rgba(240,192,64,.25);border-radius:12px;
+  padding:14px 16px;display:flex;align-items:center;gap:14px;
+}
+.na-icon{font-size:28px;flex-shrink:0;}
+.na-info{flex:1;}
+.na-label{font-size:10px;color:var(--dim);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;}
+.na-title{font-size:14px;font-weight:800;margin-bottom:2px;}
+.na-time{font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--gold);letter-spacing:1px;}
+.na-countdown{
+  font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--gold);
+  text-align:center;flex-shrink:0;line-height:1;
+}
+.na-countdown span{display:block;font-size:9px;color:var(--dim);font-family:'Tajawal',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+
+/* ── TABS ── */
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;
+  border-bottom:1px solid var(--border);padding:0 14px;gap:2px;
+  position:sticky;top:54px;z-index:99;background:var(--bg);}
+.tab{padding:11px 12px;border:none;background:transparent;color:var(--dim);
+  font-family:'Tajawal',sans-serif;font-size:11px;font-weight:700;cursor:pointer;
+  transition:all .2s;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.tc{display:none;padding:14px;animation:fu .25s ease;}
+.tc.active{display:block;}
+
+/* ── TODAY SCHEDULE ── */
+.schedule{display:flex;flex-direction:column;}
+.slot{display:flex;gap:0;position:relative;}
+.slot-left{width:62px;flex-shrink:0;padding:10px 10px 10px 0;text-align:left;}
+.slot-time{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;line-height:1;}
+.slot-ampm{font-size:8px;color:var(--dim);letter-spacing:1px;}
+.slot-line{width:2px;background:var(--border);flex-shrink:0;position:relative;}
+.slot-dot{width:10px;height:10px;border-radius:50%;border:2px solid;
+  position:absolute;right:-4px;top:14px;background:var(--bg);}
+.slot-right{flex:1;padding:10px 0 10px 12px;border-bottom:1px solid var(--border);}
+.slot:last-child .slot-right{border-bottom:none;}
+.slot-cat{font-size:8px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:2px;}
+.slot-title{font-size:13px;font-weight:800;margin-bottom:2px;}
+.slot-desc{font-size:11px;color:var(--dim);line-height:1.55;}
+.slot-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;}
+.stag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:6px;border:1px solid;}
+.slot.now .slot-right{background:rgba(240,192,64,.04);border-radius:0 8px 8px 0;}
+.slot.done .slot-time{color:var(--dim)!important;}
+.slot.done .slot-dot{background:var(--green)!important;border-color:var(--green)!important;}
+
+/* ── CHECKLIST ── */
+.cl-section{margin-bottom:16px;}
+.cl-title{font-size:10px;font-weight:800;color:var(--dim);text-transform:uppercase;
+  letter-spacing:2px;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.cl-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.ci{background:var(--s1);border:1px solid var(--border);border-radius:9px;
+  padding:11px 13px;display:flex;gap:10px;align-items:flex-start;
+  cursor:pointer;transition:all .2s;user-select:none;margin-bottom:5px;}
+.ci.done{background:rgba(52,211,153,.05);border-color:rgba(52,211,153,.25);}
+.ci-box{width:20px;height:20px;border-radius:5px;border:2px solid var(--border);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;margin-top:1px;font-size:11px;font-weight:900;}
+.ci.done .ci-box{background:var(--green);border-color:var(--green);color:#000;}
+.ci-title{font-size:12px;font-weight:700;margin-bottom:1px;}
+.ci-sub{font-size:10px;color:var(--dim);}
+.progress-bar{background:var(--border);border-radius:4px;height:6px;margin:10px 0;}
+.progress-fill{height:100%;border-radius:4px;
+  background:linear-gradient(90deg,var(--green),var(--gold));transition:width .4s;}
+.progress-text{font-size:11px;color:var(--dim);text-align:center;margin-bottom:12px;}
+
+/* ── WATER TRACKER ── */
+.water-tracker{background:var(--s1);border:1px solid rgba(56,189,248,.25);
+  border-radius:12px;padding:16px;margin-bottom:14px;}
+.wt-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.wt-title{font-size:14px;font-weight:800;color:var(--blue);}
+.wt-count{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--blue);}
+.water-cups{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.cup{width:36px;height:44px;border-radius:4px 4px 8px 8px;
+  border:2px solid var(--border);background:var(--s2);
+  display:flex;align-items:flex-end;justify-content:center;
+  cursor:pointer;transition:all .2s;font-size:16px;padding-bottom:4px;overflow:hidden;}
+.cup.filled{background:rgba(56,189,248,.2);border-color:rgba(56,189,248,.5);}
+.cup.filled::before{content:'💧';}
+.cup:not(.filled)::before{content:'○';color:var(--dim);font-size:12px;line-height:1;margin-bottom:6px;}
+.wt-goal{font-size:11px;color:var(--dim);text-align:center;}
+
+/* ── SLEEP TIMER ── */
+.sleep-card{background:linear-gradient(135deg,rgba(192,132,252,.1),rgba(192,132,252,.03));
+  border:1px solid rgba(192,132,252,.25);border-radius:12px;padding:16px;margin-bottom:14px;}
+.sc-title{font-size:14px;font-weight:800;color:var(--purple);margin-bottom:10px;}
+.sleep-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.ss{background:var(--s1);border:1px solid var(--border);border-radius:8px;
+  padding:10px 8px;text-align:center;}
+.ss-val{font-family:'Bebas Neue',sans-serif;font-size:22px;line-height:1;}
+.ss-lbl{font-size:9px;color:var(--dim);margin-top:3px;letter-spacing:1px;text-transform:uppercase;}
+
+/* ── WORKOUT OF THE DAY ── */
+.wod{background:var(--s1);border:1px solid var(--border);border-radius:12px;
+  overflow:hidden;margin-bottom:14px;}
+.wod-header{padding:14px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;}
+.wod-title{font-size:14px;font-weight:800;}
+.wod-badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:6px;white-space:nowrap;}
+.wod-ex{padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;}
+.wod-ex:last-child{border-bottom:none;}
+.wod-ex-num{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--border);
+  flex-shrink:0;min-width:28px;line-height:1;}
+.wod-ex-name{font-size:13px;font-weight:700;flex:1;}
+.wod-ex-sets{font-size:11px;font-weight:800;color:var(--red);}
+.wod-ex-done{width:24px;height:24px;border-radius:6px;border:2px solid var(--border);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:12px;transition:all .2s;}
+.wod-ex-done.done{background:var(--green);border-color:var(--green);color:#000;}
+
+/* ── NOTIFICATION SETTINGS ── */
+.notif-settings{background:var(--s1);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;margin-bottom:14px;}
+.ns-header{padding:14px 16px;border-bottom:1px solid var(--border);}
+.ns-title{font-size:14px;font-weight:800;margin-bottom:2px;}
+.ns-sub{font-size:11px;color:var(--dim);}
+.ns-item{padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;}
+.ns-item:last-child{border-bottom:none;}
+.ns-info{flex:1;}
+.ns-name{font-size:12px;font-weight:700;margin-bottom:1px;}
+.ns-time{font-size:10px;color:var(--dim);}
+.toggle{width:44px;height:24px;border-radius:12px;background:var(--border);
+  position:relative;cursor:pointer;transition:all .3s;flex-shrink:0;}
+.toggle.on{background:var(--green);}
+.toggle::after{content:'';width:20px;height:20px;border-radius:50%;background:#fff;
+  position:absolute;top:2px;right:2px;transition:all .3s;}
+.toggle.on::after{right:22px;}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(6,8,16,.95);backdrop-filter:blur(10px);
+  border-top:1px solid var(--border);
+  display:flex;z-index:200;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;
+  gap:3px;padding:10px 4px;cursor:pointer;transition:all .2s;border:none;background:transparent;}
+.bn-icon{font-size:20px;line-height:1;}
+.bn-label{font-size:9px;color:var(--dim);font-weight:700;letter-spacing:.5px;}
+.bn-item.active .bn-label{color:var(--gold);}
+.bn-item.active .bn-icon{transform:translateY(-2px);}
+
+/* ── INSTALL BANNER ── */
+.install-banner{
+  margin:0 14px 14px;
+  background:linear-gradient(135deg,rgba(56,189,248,.12),rgba(56,189,248,.04));
+  border:1px solid rgba(56,189,248,.3);border-radius:12px;
+  padding:14px 16px;display:flex;align-items:center;gap:12px;
+}
+.ib-icon{font-size:24px;flex-shrink:0;}
+.ib-info{flex:1;}
+.ib-title{font-size:13px;font-weight:800;color:var(--blue);margin-bottom:2px;}
+.ib-sub{font-size:11px;color:var(--dim);line-height:1.5;}
+.ib-btn{background:var(--blue);color:#000;font-family:'Tajawal',sans-serif;
+  font-size:11px;font-weight:800;padding:7px 14px;border-radius:8px;
+  border:none;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.ib-btn:hover{opacity:.9;}
+
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+::-webkit-scrollbar{display:none;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <div>
+    <div class="app-logo">برنامجي</div>
+    <div class="app-score">10/10 • 36 سنة • 67 كغ</div>
+  </div>
+  <button class="notif-btn" id="notif-btn" onclick="requestNotifications()">
+    🔔 تفعيل الإشعارات
+  </button>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="showPage('today')">📅 اليوم</button>
+  <button class="tab" onclick="showPage('checklist')">✅ قائمة</button>
+  <button class="tab" onclick="showPage('water')">💧 ماء</button>
+  <button class="tab" onclick="showPage('workout')">🏋️ تمرين</button>
+  <button class="tab" onclick="showPage('notifications')">🔔 إشعارات</button>
+  <button class="tab" onclick="showPage('sleep')">🌙 نوم</button>
+</div>
+
+<!-- TODAY PAGE -->
+<div id="page-today" class="tc active">
+  <div class="next-alarm" id="next-alarm">
+    <div class="na-icon">⏳</div>
+    <div class="na-info">
+      <div class="na-label">التنبيه القادم</div>
+      <div class="na-title" id="next-title">جاري الحساب...</div>
+      <div class="na-time" id="next-time"></div>
+    </div>
+    <div class="na-countdown" id="next-countdown">
+      --:--
+      <span>باقي</span>
+    </div>
+  </div>
+
+  <div id="install-banner-wrap"></div>
+
+  <div style="padding:0 14px">
+    <div class="schedule" id="schedule"></div>
+  </div>
+</div>
+
+<!-- CHECKLIST PAGE -->
+<div id="page-checklist" class="tc">
+  <div class="progress-text" id="prog-text">0 / 20 مهمة مكتملة</div>
+  <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  <div id="checklist-container"></div>
+</div>
+
+<!-- WATER PAGE -->
+<div id="page-water" class="tc">
+  <div class="water-tracker">
+    <div class="wt-header">
+      <div class="wt-title">💧 تتبع الماء</div>
+      <div class="wt-count"><span id="water-count">0</span>/12 كوب</div>
+    </div>
+    <div class="water-cups" id="water-cups"></div>
+    <div class="wt-goal">الهدف: 3 لتر يومياً (12 كوب × 250ml)</div>
+  </div>
+
+  <div style="background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px">
+    <div style="font-size:13px;font-weight:800;color:var(--blue);margin-bottom:10px">⏰ مواعيد الماء</div>
+    <div id="water-schedule"></div>
+  </div>
+</div>
+
+<!-- WORKOUT PAGE -->
+<div id="page-workout" class="tc">
+  <div id="workout-day-display"></div>
+</div>
+
+<!-- NOTIFICATIONS PAGE -->
+<div id="page-notifications" class="tc">
+  <div style="background:rgba(240,192,64,.07);border:1px solid rgba(240,192,64,.2);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:11px;color:#fde68a;line-height:1.7">
+    📱 <strong style="color:#fff">كيف تفعّل الإشعارات:</strong><br>
+    1. اضغط "تفعيل الإشعارات" في الأعلى<br>
+    2. اضغط "السماح" عند ظهور النافذة<br>
+    3. أضف التطبيق للشاشة الرئيسية (زر المشاركة ← إضافة للشاشة الرئيسية)
+  </div>
+  <div class="notif-settings">
+    <div class="ns-header">
+      <div class="ns-title">🔔 إدارة الإشعارات</div>
+      <div class="ns-sub">شغّل أو أوقف كل تنبيه</div>
+    </div>
+    <div id="notif-list"></div>
+  </div>
+
+  <div style="background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px">
+    <div style="font-size:13px;font-weight:800;margin-bottom:10px">🧪 اختبار الإشعارات</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button onclick="testNotif('تمرين','حان وقت الصالة! 💪','')" style="background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);color:var(--red);font-family:'Tajawal',sans-serif;font-size:12px;font-weight:700;padding:10px;border-radius:8px;cursor:pointer">🏋️ اختبر تمرين</button>
+      <button onclick="testNotif('ماء','اشرب كوب ماء الآن! 💧','')" style="background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.25);color:var(--blue);font-family:'Tajawal',sans-serif;font-size:12px;font-weight:700;padding:10px;border-radius:8px;cursor:pointer">💧 اختبر ماء</button>
+      <button onclick="testNotif('وجبة','حان وقت الأكل! 🍽️','')" style="background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.25);color:var(--gold);font-family:'Tajawal',sans-serif;font-size:12px;font-weight:700;padding:10px;border-radius:8px;cursor:pointer">🍽️ اختبر وجبة</button>
+      <button onclick="testNotif('نوم','حان وقت النوم! 🌙','')" style="background:rgba(192,132,252,.1);border:1px solid rgba(192,132,252,.25);color:var(--purple);font-family:'Tajawal',sans-serif;font-size:12px;font-weight:700;padding:10px;border-radius:8px;cursor:pointer">🌙 اختبر نوم</button>
+    </div>
+  </div>
+</div>
+
+<!-- SLEEP PAGE -->
+<div id="page-sleep" class="tc">
+  <div class="sleep-card">
+    <div class="sc-title">🌙 نومك الليلة</div>
+    <div class="sleep-stats">
+      <div class="ss"><div class="ss-val" style="color:var(--purple)">22:00</div><div class="ss-lbl">وقت النوم</div></div>
+      <div class="ss"><div class="ss-val" style="color:var(--gold)">05:30</div><div class="ss-lbl">الاستيقاظ</div></div>
+      <div class="ss"><div class="ss-val" style="color:var(--green)">7.5h</div><div class="ss-lbl">مدة النوم</div></div>
+    </div>
+  </div>
+
+  <div style="background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-size:14px;font-weight:800;color:var(--purple)">
+      💊 بروتوكول النوم الكامل
+    </div>
+    <div id="sleep-protocol"></div>
+  </div>
+
+  <div style="background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.2);border-radius:10px;padding:14px;margin-bottom:14px">
+    <div style="font-size:13px;font-weight:800;color:var(--red);margin-bottom:8px">📵 قاعدة الهاتف</div>
+    <div style="font-size:12px;color:var(--dim);line-height:1.7">
+      <strong style="color:var(--text)">20:40</strong> — هاتف على الشاحن خارج غرفة النوم<br>
+      <strong style="color:var(--text)">21:00</strong> — لا شاشات من الآن<br>
+      <strong style="color:var(--red)">السبب:</strong> الضوء الأزرق يوقف الميلاتونين 90 دقيقة → تنام متأخراً → تخسر هرمون النمو
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="bn-item active" onclick="showPage('today');setNav(this)">
+    <div class="bn-icon">📅</div><div class="bn-label">اليوم</div>
+  </button>
+  <button class="bn-item" onclick="showPage('checklist');setNav(this)">
+    <div class="bn-icon">✅</div><div class="bn-label">قائمة</div>
+  </button>
+  <button class="bn-item" onclick="showPage('water');setNav(this)">
+    <div class="bn-icon">💧</div><div class="bn-label">ماء</div>
+  </button>
+  <button class="bn-item" onclick="showPage('workout');setNav(this)">
+    <div class="bn-icon">🏋️</div><div class="bn-label">تمرين</div>
+  </button>
+  <button class="bn-item" onclick="showPage('sleep');setNav(this)">
+    <div class="bn-icon">🌙</div><div class="bn-label">نوم</div>
+  </button>
+</div>
+
+<script>
+// ═══ PWA SETUP ═══
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').then(reg => {
+    console.log('SW registered');
+    window._swReg = reg;
+  }).catch(e => console.log('SW error:', e));
+}
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  showInstallBanner();
+});
+
+function showInstallBanner() {
+  document.getElementById('install-banner-wrap').innerHTML = `
+    <div class="install-banner">
+      <div class="ib-icon">📲</div>
+      <div class="ib-info">
+        <div class="ib-title">ثبّت التطبيق على هاتفك</div>
+        <div class="ib-sub">يعمل بدون إنترنت + إشعارات حقيقية</div>
+      </div>
+      <button class="ib-btn" onclick="installApp()">تثبيت</button>
+    </div>`;
+}
+
+async function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const r = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-banner-wrap').innerHTML = '';
+}
+
+// ═══ NOTIFICATIONS ═══
+let notifSettings = JSON.parse(localStorage.getItem('notifSettings') || '{}');
+let notifPermission = Notification.permission;
+
+async function requestNotifications() {
+  if (!('Notification' in window)) { alert('متصفحك لا يدعم الإشعارات'); return; }
+  const perm = await Notification.requestPermission();
+  notifPermission = perm;
+  if (perm === 'granted') {
+    document.getElementById('notif-btn').textContent = '✅ إشعارات مفعّلة';
+    document.getElementById('notif-btn').classList.add('active');
+    scheduleAllNotifications();
+    alert('✅ تم تفعيل الإشعارات! ستصلك تنبيهات في مواعيدها.');
+  } else {
+    alert('❌ يرجى السماح بالإشعارات من إعدادات المتصفح');
+  }
+}
+
+function showNotif(title, body, tag) {
+  if (notifPermission !== 'granted') return;
+  if (window._swReg) {
+    window._swReg.active?.postMessage({type:'SHOW_NOTIFICATION', title, body, tag});
+  } else {
+    new Notification(title, {body, tag, icon:'./icon.png', vibrate:[300,100,300]});
+  }
+}
+
+function testNotif(title, body, tag) {
+  if (notifPermission !== 'granted') {
+    alert('فعّل الإشعارات أولاً من زر "تفعيل الإشعارات" في الأعلى');
+    return;
+  }
+  showNotif(title, body, tag||title);
+}
+
+// ═══ SCHEDULE DATA ═══
+const SCHEDULE = [
+  {t:'22:00',p:'ليلاً',c:'var(--purple)',cat:'🌙 النوم',
+   title:'نم الآن — 5 دورات كاملة',
+   desc:'غرفة 19-21° + مظلمة + هاتف خارج الغرفة. هرمون النمو يبدأ.',
+   tags:['7.5 ساعة','هرمون النمو'],notif:true,notifMsg:'حان وقت النوم! 🌙 غرفة باردة + مظلمة'},
+  {t:'05:30',p:'صباحاً',c:'var(--gold)',cat:'⏰ استيقاظ',
+   title:'قم الآن — لا Snooze',
+   desc:'كوب ماء دافئ + ليمون فوراً. نهاية الدورة الخامسة.',
+   tags:['ماء+ليمون','لا Snooze'],notif:true,notifMsg:'وقت الاستيقاظ! ⏰ كوب ماء + ليمون فوراً'},
+  {t:'05:35',p:'صباحاً',c:'var(--gold2)',cat:'☀️ شمس',
+   title:'10 دقائق شمس مباشرة',
+   desc:'شرفة أو نافذة. تفعّل التستوستيرون وتضبط الساعة البيولوجية.',
+   tags:['فيتامين D','تستوستيرون↑'],notif:true,notifMsg:'☀️ 10 دقائق شمس الآن! تفعيل التستوستيرون'},
+  {t:'05:42',p:'صباحاً',c:'var(--green)',cat:'🥚 وقود التمرين',
+   title:'بيضة مسلوقة + موز + 3 تمرات',
+   desc:'منع هدم العضلات. الكارب السريع يعطيك طاقة للصالة.',
+   tags:['~250 سعرة','منع هدم عضلات'],notif:true,notifMsg:'🥚 وقت الوقود! بيضة + موز + تمر قبل الصالة'},
+  {t:'06:00',p:'صباحاً',c:'var(--purple)',cat:'🧴 خلطة الشعر',
+   title:'اثنين + خميس: خلطة البصل',
+   desc:'بصل + خروع + روزماري. اتركها 75 دقيقة حتى بعد التمرين.',
+   tags:['اثنين+خميس','75 دق'],notif:false,notifMsg:'🧴 ضع خلطة الشعر الآن! اثنين + خميس'},
+  {t:'06:30',p:'صباحاً',c:'var(--dim)',cat:'🚗 تنقل',
+   title:'بودكاست في السيارة',
+   desc:'لا موسيقى فارغة. 40 دقيقة × 300 يوم = 200 ساعة تعلم سنوياً.',
+   tags:['بودكاست','200h/سنة'],notif:false,notifMsg:'🎧 شغّل البودكاست التعليمي في السيارة'},
+  {t:'07:00',p:'صباحاً',c:'var(--red)',cat:'🏋️ الصالة',
+   title:'ابدأ التمرين — ذروة التستوستيرون',
+   desc:'إحماء 5 دق تريدميل ثم التمارين. 60 دقيقة مكثفة.',
+   tags:['60 دقيقة','PPL'],notif:true,notifMsg:'🏋️ الصالة الآن! ذروة التستوستيرون. إحماء 5 دق أولاً'},
+  {t:'08:00',p:'صباحاً',c:'var(--green)',cat:'💥 نافذة ذهبية',
+   title:'بيضتان + زبادي Jaouda',
+   desc:'خلال 30 دقيقة من انتهاء التمرين. 30g بروتين سريع.',
+   tags:['بيض+زبادي','30g بروتين'],notif:true,notifMsg:'💥 النافذة الذهبية! بيضتان + زبادي الآن'},
+  {t:'08:10',p:'صباحاً',c:'var(--cyan)',cat:'🧘 تنفس',
+   title:'5 دق تنفس 4-7-8',
+   desc:'يخفض الكورتيزول بعد التمرين. شهيق 4ث حبس 7ث زفير 8ث × 4.',
+   tags:['4-7-8','كورتيزول↓'],notif:false,notifMsg:'🧘 5 دق تنفس 4-7-8 بعد التمرين'},
+  {t:'08:40',p:'صباحاً',c:'var(--gold)',cat:'🍳 إفطار',
+   title:'شوفان + بيض + سمسم في العمل',
+   desc:'D+B12+بروتين+كارب. ملعقة سمسم أسود لا تنساها.',
+   tags:['~620 سعرة','D+B12','سمسم أسود'],notif:true,notifMsg:'🍳 وقت الإفطار! شوفان + بيض + سمسم أسود'},
+  {t:'09:30',p:'صباحاً',c:'var(--blue)',cat:'💧 ماء',
+   title:'كوب ماء',
+   desc:'الكوب الثاني اليوم. 10 أكواب تبقى.',
+   tags:['ماء'],notif:true,notifMsg:'💧 اشرب كوب ماء الآن!'},
+  {t:'11:00',p:'صباحاً',c:'var(--gold)',cat:'🍎 وجبة خفيفة',
+   title:'تفاحة بقشرها + لوز',
+   desc:'طاقة مستقرة + ألياف. تمنع انخفاض السكر.',
+   tags:['~200 سعرة','ألياف'],notif:true,notifMsg:'🍎 وجبة خفيفة! تفاحة + لوز'},
+  {t:'11:30',p:'صباحاً',c:'var(--blue)',cat:'💧 ماء',
+   title:'كوب ماء',desc:'حافظ على الترطيب.',
+   tags:['ماء'],notif:true,notifMsg:'💧 اشرب كوب ماء الآن!'},
+  {t:'13:30',p:'ظهراً',c:'var(--green)',cat:'🍽️ غداء',
+   title:'سمك + أرز + خضراوات',
+   desc:'35% من سعراتك. لا سندويش. سلمون/سردين/تونة/دجاج.',
+   tags:['~750 سعرة','50g بروتين','D+B12'],notif:true,notifMsg:'🍽️ وقت الغداء! سمك + أرز + خضراوات. لا سندويش'},
+  {t:'14:30',p:'ظهراً',c:'var(--blue)',cat:'💧 ماء',
+   title:'كوب ماء',desc:'',tags:['ماء'],notif:true,notifMsg:'💧 اشرب كوب ماء الآن!'},
+  {t:'15:30',p:'عصراً',c:'var(--blue)',cat:'💧 ماء + شاي',
+   title:'كوب ماء + شاي أخضر',
+   desc:'الشاي الأخضر يحمي خلايا الميلانين.',
+   tags:['ماء','شاي أخضر'],notif:true,notifMsg:'🍵 كوب ماء + شاي أخضر الآن. يحمي الميلانين'},
+  {t:'17:30',p:'مساءً',c:'var(--gold2)',cat:'🍽️ آخر وجبة',
+   title:'دجاج/تونة + خبز + خضراوات في العمل',
+   desc:'آخر وجبة حقيقية. هضم كامل قبل النوم.',
+   tags:['~500 سعرة','آخر وجبة'],notif:true,notifMsg:'🍽️ آخر وجبة الآن في العمل! دجاج/تونة + خبز'},
+  {t:'18:30',p:'مساءً',c:'var(--cyan)',cat:'💻 تطوير',
+   title:'Coursera / Udemy / يوتيوب',
+   desc:'1.5 ساعة في العمل. مهارة واحدة في الشهر.',
+   tags:['18:30→20:00','مهارة واحدة'],notif:true,notifMsg:'💻 وقت التطوير! شغّل الكورس في العمل'},
+  {t:'16:30',p:'عصراً',c:'var(--blue)',cat:'💧 ماء',
+   title:'كوب ماء',desc:'',tags:['ماء'],notif:true,notifMsg:'💧 اشرب كوب ماء الآن!'},
+  {t:'20:00',p:'مساءً',c:'var(--dim)',cat:'🚗 خروج',
+   title:'بودكاست في السيارة',
+   desc:'لا ترفيه — بودكاست تعليمي 40 دقيقة.',
+   tags:['بودكاست','40 دق'],notif:true,notifMsg:'🎧 اخرج الآن! شغّل البودكاست في السيارة'},
+  {t:'20:40',p:'مساءً',c:'var(--red)',cat:'📵 هاتف',
+   title:'الهاتف خارج غرفة النوم — الآن',
+   desc:'أهم خطوة لإصلاح نومك. ضعه على الشاحن خارج الغرفة.',
+   tags:['لا شاشات','أهم خطوة'],notif:true,notifMsg:'📵 الهاتف خارج الغرفة الآن! أهم خطوة للنوم'},
+  {t:'20:55',p:'مساءً',c:'var(--purple)',cat:'🥛 زبادي',
+   title:'200g زبادي Jaouda + سمسم أسود',
+   desc:'كازيين بطيء يبني العضلات ليلاً. خفيف لا يعيق النوم.',
+   tags:['~150 سعرة','كازيين بطيء'],notif:true,notifMsg:'🥛 زبادي + سمسم الآن. كازيين للبناء الليلي'},
+  {t:'21:00',p:'مساءً',c:'var(--purple)',cat:'💊 ميلاتونين',
+   title:'ميلاتونين 0.5mg (أسبوعان فقط)',
+   desc:'لضبط الساعة البيولوجية. جرعة صغيرة فقط.',
+   tags:['0.5mg','أسبوعان فقط'],notif:true,notifMsg:'💊 ميلاتونين 0.5mg الآن. ساعة قبل النوم'},
+  {t:'21:15',p:'مساءً',c:'var(--green)',cat:'🧴 تدليك الشعر',
+   title:'5 دقائق تدليك بالزيت',
+   desc:'خروع + روزماري. كل يوم. أفضل وقت للامتصاص.',
+   tags:['خروع+روزماري','كل يوم'],notif:true,notifMsg:'🧴 تدليك فروة الرأس 5 دق! خروع + روزماري'},
+  {t:'21:30',p:'مساءً',c:'var(--green)',cat:'💊 مغنيسيوم',
+   title:'مغنيسيوم Bisglycinate 300mg',
+   desc:'يعمّق النوم الطبيعي. يبني العضلات. يدعم الميلانين.',
+   tags:['Mg 300mg','نوم عميق','عضلات'],notif:true,notifMsg:'💊 مغنيسيوم 300mg الآن مع كوب ماء! يعمّق النوم'},
+  {t:'21:45',p:'مساءً',c:'var(--cyan)',cat:'🧘 تنفس',
+   title:'تنفس 4-7-8 × 4 مرات',
+   desc:'يهيئ الجسم للنوم. كورتيزول↓ ميلاتونين↑.',
+   tags:['4-7-8','كورتيزول↓'],notif:true,notifMsg:'🧘 تنفس 4-7-8 الآن × 4 مرات. الجسم يستعد للنوم'},
+];
+
+const SORTED_SCHEDULE = [...SCHEDULE].sort((a,b) => {
+  const ta = a.t.split(':').map(Number);
+  const tb = b.t.split(':').map(Number);
+  const ma = (ta[0]<6?ta[0]+24:ta[0])*60+ta[1];
+  const mb = (tb[0]<6?tb[0]+24:tb[0])*60+tb[1];
+  return ma-mb;
+});
+
+// ═══ RENDER SCHEDULE ═══
+function renderSchedule() {
+  const el = document.getElementById('schedule');
+  SORTED_SCHEDULE.forEach(item => {
+    const{c}=item;
+    el.innerHTML += `<div class="slot" data-time="${item.t}">
+      <div class="slot-left">
+        <div class="slot-time" style="color:${c}">${item.t}</div>
+        <div class="slot-ampm">${item.p}</div>
+      </div>
+      <div class="slot-line"><div class="slot-dot" style="border-color:${c}"></div></div>
+      <div class="slot-right">
+        <div class="slot-cat" style="color:${c}">${item.cat}</div>
+        <div class="slot-title">${item.title}</div>
+        <div class="slot-desc">${item.desc}</div>
+        <div class="slot-tags">${item.tags.map(t=>`<span class="stag" style="color:${c};border-color:${c};background:${c.replace(')',',0.1)').replace('var(--','rgba(').replace('gold','240,192,64').replace('gold2','249,115,22').replace('blue','56,189,248').replace('green','52,211,153').replace('red','248,113,113').replace('purple','192,132,252').replace('cyan','34,211,238').replace('dim','74,90,120')}">${t}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  });
+}
+
+// ═══ NEXT ALARM ═══
+function getMinutes(timeStr) {
+  const [h, m] = timeStr.split(':').map(Number);
+  return (h < 6 ? h + 24 : h) * 60 + m;
+}
+
+function updateNextAlarm() {
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const nowMinAdj = nowMin < 6 * 60 ? nowMin + 24 * 60 : nowMin;
+
+  let next = null;
+  let minDiff = Infinity;
+
+  SORTED_SCHEDULE.filter(s => s.notif && (notifSettings[s.t] !== false)).forEach(item => {
+    const itemMin = getMinutes(item.t);
+    let diff = itemMin - nowMinAdj;
+    if (diff <= 0) diff += 24 * 60;
+    if (diff < minDiff) { minDiff = diff; next = item; }
+  });
+
+  if (!next) return;
+  const h = Math.floor(minDiff / 60);
+  const m = minDiff % 60;
+  const countdown = h > 0 ? `${h}:${String(m).padStart(2,'0')}` : `${m} دق`;
+
+  document.getElementById('next-title').textContent = next.title;
+  document.getElementById('next-time').textContent = `${next.t} ${next.p}`;
+  document.getElementById('next-countdown').innerHTML = `${countdown}<span>باقي</span>`;
+
+  // Mark past items
+  document.querySelectorAll('.slot').forEach(slot => {
+    const t = slot.dataset.time;
+    const tMin = getMinutes(t);
+    let diff = tMin - nowMinAdj;
+    if (diff <= 0 && diff > -60*23) slot.classList.add('done');
+    else slot.classList.remove('done');
+  });
+}
+
+// ═══ SCHEDULE NOTIFICATIONS ═══
+function scheduleAllNotifications() {
+  if (notifPermission !== 'granted') return;
+  clearInterval(window._notifInterval);
+  window._notifInterval = setInterval(() => {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2,'0');
+    const mm = String(now.getMinutes()).padStart(2,'0');
+    const timeStr = `${hh}:${mm}`;
+    SCHEDULE.forEach(item => {
+      if (item.t === timeStr && item.notif && notifSettings[item.t] !== false) {
+        showNotif(item.cat.replace(/[^\u0600-\u06FF\s]/g,'').trim() || 'برنامجي', item.notifMsg, item.t);
+      }
+    });
+  }, 60000);
+  console.log('Notifications scheduled every minute');
+}
+
+// ═══ NOTIFICATION SETTINGS ═══
+function renderNotifList() {
+  const el = document.getElementById('notif-list');
+  SORTED_SCHEDULE.filter(s => s.notif).forEach(item => {
+    const isOn = notifSettings[item.t] !== false;
+    el.innerHTML += `<div class="ns-item">
+      <div class="ns-info">
+        <div class="ns-name">${item.cat} ${item.title.substring(0,30)}</div>
+        <div class="ns-time">${item.t} ${item.p}</div>
+      </div>
+      <div class="toggle ${isOn?'on':''}" onclick="toggleNotif('${item.t}',this)"></div>
+    </div>`;
+  });
+}
+
+function toggleNotif(time, el) {
+  const isOn = el.classList.contains('on');
+  el.classList.toggle('on');
+  notifSettings[time] = !isOn;
+  localStorage.setItem('notifSettings', JSON.stringify(notifSettings));
+}
+
+// ═══ CHECKLIST ═══
+const CHECKS = [
+  {g:'صباح',items:[
+    {t:'⏰ 05:30 استيقاظ بدون Snooze',s:'منبّه واحد فقط'},
+    {t:'💧 كوب ماء دافئ + ليمون',s:'فور الاستيقاظ'},
+    {t:'☀️ 10 دق شمس مباشرة',s:'شرفة أو نافذة'},
+    {t:'🥚 بيضة + موز + تمر',s:'وقود التمرين'},
+    {t:'🏋️ صالة 07:00 — 60 دقيقة',s:'إحماء 5 دق أولاً'},
+    {t:'💥 بيض + زبادي بعد التمرين',s:'خلال 30 دقيقة'},
+    {t:'🚿 30 ث ماء بارد',s:'في نهاية الاستحمام'},
+    {t:'🧘 تنفس 4-7-8 بعد التمرين',s:'5 دقائق — كورتيزول↓'},
+  ]},
+  {g:'عمل',items:[
+    {t:'🍳 إفطار كامل في العمل',s:'شوفان + بيض + سمسم أسود'},
+    {t:'⚫ ملعقة سمسم أسود',s:'في الإفطار — ميلانين'},
+    {t:'🍎 وجبة خفيفة 11:00',s:'تفاحة + لوز'},
+    {t:'🍽️ غداء كامل 13:30',s:'سمك + أرز + خضراوات'},
+    {t:'💧 3 لتر ماء اليوم',s:'كوب قبل كل وجبة'},
+    {t:'🍽️ آخر وجبة في العمل 17:30',s:'دجاج/تونة + خبز'},
+    {t:'💻 تطوير مهارات 18:30',s:'Coursera/Udemy'},
+  ]},
+  {g:'مساء',items:[
+    {t:'🎧 بودكاست في السيارة',s:'40 دق × 2 = 80 دق/يوم'},
+    {t:'📵 هاتف خارج الغرفة 20:40',s:'أهم خطوة للنوم'},
+    {t:'🥛 زبادي + سمسم 20:55',s:'كازيين للبناء الليلي'},
+    {t:'🧴 تدليك الشعر 5 دق 21:15',s:'خروع + روزماري'},
+    {t:'💊 مغنيسيوم 300mg 21:30',s:'يعمّق النوم الطبيعي'},
+    {t:'🧘 تنفس 4-7-8 قبل النوم',s:'4 مرات'},
+    {t:'🌙 22:00 النوم الثابت',s:'غرفة باردة + مظلمة'},
+  ]},
+];
+
+let checkState = JSON.parse(localStorage.getItem('checkState_'+new Date().toDateString()) || '{}');
+
+function renderChecklist() {
+  const con = document.getElementById('checklist-container');
+  let total = 0, done = 0;
+  CHECKS.forEach(group => {
+    con.innerHTML += `<div class="cl-section"><div class="cl-title">${group.g}</div>`;
+    group.items.forEach((item, idx) => {
+      const key = group.g + idx;
+      const isDone = !!checkState[key];
+      total++; if (isDone) done++;
+      con.innerHTML += `<div class="ci ${isDone?'done':''}" onclick="toggleCheck('${key}',this)">
+        <div class="ci-box">${isDone?'✓':''}</div>
+        <div><div class="ci-title">${item.t}</div><div class="ci-sub">${item.s}</div></div>
+      </div>`;
+    });
+    con.innerHTML += '</div>';
+  });
+  updateProgress(done, total);
+}
+
+function toggleCheck(key, el) {
+  el.classList.toggle('done');
+  const box = el.querySelector('.ci-box');
+  const isDone = el.classList.contains('done');
+  box.textContent = isDone ? '✓' : '';
+  checkState[key] = isDone;
+  localStorage.setItem('checkState_'+new Date().toDateString(), JSON.stringify(checkState));
+  const done = Object.values(checkState).filter(Boolean).length;
+  const total = CHECKS.reduce((s,g)=>s+g.items.length,0);
+  updateProgress(done, total);
+}
+
+function updateProgress(done, total) {
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-text').textContent = `${done} / ${total} مهمة مكتملة — ${pct}%`;
+}
+
+// ═══ WATER TRACKER ═══
+let waterCount = parseInt(localStorage.getItem('water_'+new Date().toDateString()) || '0');
+
+function renderWater() {
+  const el = document.getElementById('water-cups');
+  el.innerHTML = '';
+  for (let i = 0; i < 12; i++) {
+    const cup = document.createElement('div');
+    cup.className = 'cup' + (i < waterCount ? ' filled' : '');
+    cup.onclick = () => { waterCount = i < waterCount ? i : i+1; saveWater(); renderWaterDisplay(); };
+    el.appendChild(cup);
+  }
+  document.getElementById('water-count').textContent = waterCount;
+}
+
+function saveWater() { localStorage.setItem('water_'+new Date().toDateString(), waterCount); }
+function renderWaterDisplay() { renderWater(); }
+
+const WATER_TIMES = [
+  {t:'05:30',desc:'كوب أول — مع ليمون دافئ'},
+  {t:'08:40',desc:'مع الإفطار في العمل'},
+  {t:'09:30',desc:'كوب ثالث — صباح العمل'},
+  {t:'11:00',desc:'مع الوجبة الخفيفة'},
+  {t:'11:30',desc:'كوب إضافي'},
+  {t:'13:30',desc:'مع الغداء'},
+  {t:'14:30',desc:'بعد الغداء بساعة'},
+  {t:'15:30',desc:'مع الشاي الأخضر'},
+  {t:'16:30',desc:'قبل انتهاء العمل'},
+  {t:'17:30',desc:'مع الوجبة الأخيرة'},
+  {t:'20:40',desc:'عند الوصول للبيت'},
+  {t:'21:30',desc:'مع المغنيسيوم'},
+];
+
+function renderWaterSchedule() {
+  const el = document.getElementById('water-schedule');
+  WATER_TIMES.forEach(w => {
+    el.innerHTML += `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border)">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--blue);min-width:54px">${w.t}</div>
+      <div style="font-size:12px;color:var(--dim)">💧 ${w.desc}</div>
+    </div>`;
+  });
+}
+
+// ═══ WORKOUT OF THE DAY ═══
+const WORKOUTS_WEEK = {
+  0: null, // Sunday — rest
+  1: {name:'الاثنين — PUSH',color:'var(--red)',exs:[
+    {n:'بنش برس',s:'4×10',r:'90ث',yt:'bench+press+tutorial'},
+    {n:'دمبل مائل 30°',s:'4×12',r:'75ث',yt:'incline+dumbbell+press'},
+    {n:'فلاي كابل',s:'3×15',r:'60ث',yt:'cable+chest+fly'},
+    {n:'ضغط كتف بالبار',s:'4×10',r:'90ث',yt:'overhead+press'},
+    {n:'رفع جانبي دمبل',s:'4×15',r:'60ث',yt:'lateral+raise+form'},
+    {n:'ترايسبس كابل',s:'4×15',r:'60ث',yt:'tricep+pushdown'},
+  ]},
+  2: {name:'الثلاثاء — PULL',color:'var(--blue)',exs:[
+    {n:'ديدليفت',s:'4×8',r:'2 دق',yt:'deadlift+beginners'},
+    {n:'لات بولداون',s:'4×12',r:'90ث',yt:'lat+pulldown+form'},
+    {n:'سحب كابل جلوس',s:'4×12',r:'90ث',yt:'seated+cable+row'},
+    {n:'عقلة / آلة مساعدة',s:'3×8',r:'90ث',yt:'pull+ups+beginners'},
+    {n:'فيس بول',s:'3×15',r:'60ث',yt:'face+pulls+exercise'},
+    {n:'بايسبس بار',s:'4×12',r:'75ث',yt:'barbell+curl+form'},
+  ]},
+  3: {name:'الأربعاء — LEGS',color:'var(--green)',exs:[
+    {n:'سكوات بار',s:'4×10',r:'2 دق',yt:'barbell+squat+form'},
+    {n:'ليج برس',s:'4×15',r:'90ث',yt:'leg+press+machine'},
+    {n:'ديدليفت روماني',s:'4×12',r:'90ث',yt:'romanian+deadlift'},
+    {n:'ليج كيرل',s:'3×15',r:'75ث',yt:'leg+curl+machine'},
+    {n:'رفع الساق كالف',s:'4×25',r:'60ث',yt:'calf+raises'},
+    {n:'بلانك + كرانش كابل',s:'3×45ث+20',r:'60ث',yt:'plank+cable+crunch'},
+  ]},
+  4: {name:'الخميس — PUSH 2',color:'var(--red)',exs:[
+    {n:'بنش برس (زد 2.5 كغ)',s:'4×10',r:'90ث',yt:'bench+press+progressive'},
+    {n:'دمبل مائل',s:'4×12',r:'75ث',yt:'incline+dumbbell'},
+    {n:'ضغط كتف دمبل',s:'4×10',r:'90ث',yt:'dumbbell+shoulder+press'},
+    {n:'رفع جانبي',s:'4×15',r:'60ث',yt:'lateral+raise'},
+    {n:'ترايسبس overhead',s:'3×15',r:'60ث',yt:'tricep+overhead+extension'},
+    {n:'كتف خلفي',s:'3×15',r:'60ث',yt:'rear+delt+exercise'},
+  ]},
+  5: {name:'الجمعة — PULL 2 + كارديو',color:'var(--blue)',exs:[
+    {n:'ديدليفت (زد 2.5 كغ)',s:'4×8',r:'2 دق',yt:'deadlift+progression'},
+    {n:'لات بولداون',s:'4×12',r:'90ث',yt:'lat+pulldown'},
+    {n:'عقلة',s:'3×8',r:'90ث',yt:'pull+ups+form'},
+    {n:'سحب كابل',s:'3×12',r:'75ث',yt:'cable+row'},
+    {n:'بايسبس هامر',s:'4×12',r:'75ث',yt:'hammer+curl'},
+    {n:'تريدميل Zone 2 — 20 دق',s:'20 دق',r:'—',yt:'zone+2+cardio'},
+  ]},
+  6: {name:'السبت — راحة نشطة',color:'var(--dim)',exs:[
+    {n:'مشي 30 دقيقة',s:'30 دق',r:'—',yt:'walking+benefits'},
+    {n:'تدليك فروة الرأس 15 دق ★',s:'15 دق',r:'—',yt:'scalp+massage+hair'},
+    {n:'إطالة كاملة',s:'15 دق',r:'—',yt:'full+body+stretch'},
+  ]},
+};
+
+function renderWorkoutDay() {
+  const day = new Date().getDay();
+  const wod = WORKOUTS_WEEK[day];
+  const el = document.getElementById('workout-day-display');
+
+  if (!wod) {
+    el.innerHTML = `<div style="background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:32px;text-align:center">
+      <div style="font-size:48px;margin-bottom:12px">😴</div>
+      <div style="font-size:18px;font-weight:800;color:var(--dim);margin-bottom:8px">الأحد — راحة كاملة</div>
+      <div style="font-size:12px;color:var(--dim);line-height:1.7">العضلات تُبنى في الراحة لا في الصالة.<br>أكل بروتين + نوم جيد = نمو عضلي.</div>
+    </div>`;
+    return;
+  }
+
+  let exHTML = wod.exs.map((ex, i) => `
+    <div class="wod-ex">
+      <div class="wod-ex-num">0${i+1}</div>
+      <div>
+        <div class="wod-ex-name">${ex.n}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:2px">
+          <div class="wod-ex-sets">${ex.s}</div>
+          <div style="font-size:10px;color:var(--dim)">راحة: ${ex.r}</div>
+          <a href="https://www.youtube.com/results?search_query=${ex.yt}" target="_blank" 
+             style="font-size:9px;color:var(--red);text-decoration:none;background:rgba(248,113,113,.1);
+             border:1px solid rgba(248,113,113,.2);border-radius:4px;padding:2px 7px">▶ يوتيوب</a>
+        </div>
+      </div>
+      <div class="wod-ex-done" onclick="this.classList.toggle('done');this.textContent=this.classList.contains('done')?'✓':''"></div>
+    </div>`).join('');
+
+  el.innerHTML = `<div class="wod">
+    <div class="wod-header">
+      <div><div class="wod-title" style="color:${wod.color}">${wod.name}</div>
+      <div style="font-size:10px;color:var(--dim);margin-top:2px">اليوم</div></div>
+      <div class="wod-badge" style="background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.25)">${wod.exs.length} تمارين</div>
+    </div>
+    <div style="background:rgba(240,192,64,.06);border-right:2px solid var(--gold);padding:8px 14px;font-size:11px;color:#fde68a">
+      🔥 إحماء: 5 دق تريدميل سرعة 7
+    </div>
+    ${exHTML}
+    <div style="background:rgba(56,189,248,.06);border-right:2px solid var(--blue);padding:8px 14px;font-size:11px;color:#bae6fd">
+      ❄️ تبريد: 5 دق إطالة + تنفس 4-7-8
+    </div>
+  </div>`;
+}
+
+// ═══ SLEEP PROTOCOL ═══
+function renderSleepProtocol() {
+  const items = [
+    {t:'20:40',c:'var(--red)',txt:'هاتف على الشاحن خارج الغرفة'},
+    {t:'21:00',c:'var(--purple)',txt:'ميلاتونين 0.5mg — أسبوعان فقط'},
+    {t:'21:15',c:'var(--green)',txt:'تدليك فروة الرأس 5 دق'},
+    {t:'21:30',c:'var(--green)',txt:'مغنيسيوم Bisglycinate 300mg + ماء'},
+    {t:'21:45',c:'var(--cyan)',txt:'تنفس 4-7-8 × 4 مرات'},
+    {t:'22:00',c:'var(--purple)',txt:'غرفة 19-21° + مظلمة تاماً — نم'},
+    {t:'05:30',c:'var(--gold)',txt:'استيقاظ ثابت حتى العطلة ★'},
+    {t:'05:35',c:'var(--gold2)',txt:'10 دق شمس مباشرة ★'},
+  ];
+  const el = document.getElementById('sleep-protocol');
+  items.forEach(item => {
+    el.innerHTML += `<div style="display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--border)">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:${item.c};min-width:52px">${item.t}</div>
+      <div style="font-size:12px;color:var(--text)">${item.txt}</div>
+    </div>`;
+  });
+}
+
+// ═══ PAGE NAVIGATION ═══
+function showPage(name) {
+  document.querySelectorAll('.tc').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => {
+    if (t.getAttribute('onclick')?.includes(`'${name}'`)) t.classList.add('active');
+  });
+}
+
+function setNav(btn) {
+  document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ═══ INIT ═══
+renderSchedule();
+renderChecklist();
+renderWater();
+renderWaterSchedule();
+renderWorkoutDay();
+renderSleepProtocol();
+renderNotifList();
+updateNextAlarm();
+
+// Update every minute
+setInterval(updateNextAlarm, 60000);
+
+// Reset checklist daily
+const today = new Date().toDateString();
+const lastReset = localStorage.getItem('lastReset');
+if (lastReset !== today) {
+  localStorage.setItem('lastReset', today);
+  localStorage.removeItem('checkState_'+lastReset);
+  localStorage.removeItem('water_'+lastReset);
+}
+
+// Check if notifications were previously granted
+if (Notification.permission === 'granted') {
+  notifPermission = 'granted';
+  document.getElementById('notif-btn').textContent = '✅ إشعارات مفعّلة';
+  document.getElementById('notif-btn').classList.add('active');
+  scheduleAllNotifications();
+}
+
+// iOS install instructions
+const isIOS = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+const isInStandalone = window.matchMedia('(display-mode: standalone)').matches;
+if (isIOS && !isInStandalone) {
+  document.getElementById('install-banner-wrap').innerHTML = `
+    <div class="install-banner">
+      <div class="ib-icon">📲</div>
+      <div class="ib-info">
+        <div class="ib-title">ثبّت على iPhone</div>
+        <div class="ib-sub">اضغط 🔗 ثم "إضافة إلى الشاشة الرئيسية"</div>
+      </div>
+    </div>`;
+}
+</script>
+</body>
+</html>
